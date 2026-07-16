@@ -36,7 +36,7 @@ public struct CommandAPDUSerializer {
         case (0x01...0xFF, false):
             [UInt8(length)]
         case (0x0001...0xFFFF, true):
-            [0x0] + length.asNetworkOrderBytes
+            [0x0] + UInt16(length).asNetworkOrderBytes
         default:
             throw CommandAPDUSerializerError.commandDataTooLong
         }

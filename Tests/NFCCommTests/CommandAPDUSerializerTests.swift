@@ -37,7 +37,7 @@ struct CommandAPDUSerializerTests {
 
     @Test
     func serializeAPDU_noCommandData_shortResponse()  {
-        let apdu = makeTestAPDU(commandData: nil, le: .nonEmpty(255))
+        let apdu = makeTestAPDU(commandData: nil, le: .specificLength(255))
         let expectedRepresentation = headerData + shortLengthShortRep
         let serializedRepresentation = apdu.serializedRepresentation
         #expect(serializedRepresentation == expectedRepresentation)
@@ -45,7 +45,7 @@ struct CommandAPDUSerializerTests {
 
     @Test
     func serializeAPDU_noCommandData_extendedResponse()  {
-        let apdu = makeTestAPDU(commandData: nil, le: .nonEmpty(258))
+        let apdu = makeTestAPDU(commandData: nil, le: .specificLength(258))
         let expectedRepresentation = headerData + extendedLengthExtendedRep
         let serializedRepresentation = apdu.serializedRepresentation
         #expect(serializedRepresentation == expectedRepresentation)
@@ -69,7 +69,7 @@ struct CommandAPDUSerializerTests {
 
     @Test
     func serializeAPDU_shortCommandData_shortResponse()  {
-        let apdu = makeTestAPDU(commandData: shortCommandData, le: .nonEmpty(255))
+        let apdu = makeTestAPDU(commandData: shortCommandData, le: .specificLength(255))
         let expectedRepresentation = headerData + shortLengthShortRep + shortCommandData + shortLengthShortRep
         let serializedRepresentation = apdu.serializedRepresentation
         #expect(serializedRepresentation == expectedRepresentation)
@@ -78,7 +78,7 @@ struct CommandAPDUSerializerTests {
     @Test
     func serializeAPDU_shortCommandData_extendedResponse()  {
         // Extended response length forces representation of all lengths in extended form
-        let apdu = makeTestAPDU(commandData: shortCommandData, le: .nonEmpty(258))
+        let apdu = makeTestAPDU(commandData: shortCommandData, le: .specificLength(258))
         let expectedRepresentation = headerData + shortLengthExtendedRep + shortCommandData + extendedLengthExtendedRep
         let serializedRepresentation = apdu.serializedRepresentation
         #expect(serializedRepresentation == expectedRepresentation)
@@ -102,7 +102,7 @@ struct CommandAPDUSerializerTests {
 
     @Test
     func serializeAPDU_extendedCommandData_shortResponse()  {
-        let apdu = makeTestAPDU(commandData: extendedCommandData, le: .nonEmpty(255))
+        let apdu = makeTestAPDU(commandData: extendedCommandData, le: .specificLength(255))
         let expectedRepresentation = headerData + extendedLengthExtendedRep + extendedCommandData + shortLengthExtendedRep
         let serializedRepresentation = apdu.serializedRepresentation
         #expect(serializedRepresentation == expectedRepresentation)
@@ -111,7 +111,7 @@ struct CommandAPDUSerializerTests {
     @Test
     func serializeAPDU_extendedCommandData_extendedResponse()  {
         // Extended response length forces representation of all lengths in extended form
-        let apdu = makeTestAPDU(commandData: extendedCommandData, le: .nonEmpty(258))
+        let apdu = makeTestAPDU(commandData: extendedCommandData, le: .specificLength(258))
         let expectedRepresentation = headerData + extendedLengthExtendedRep + extendedCommandData + extendedLengthExtendedRep
         let serializedRepresentation = apdu.serializedRepresentation
         #expect(serializedRepresentation == expectedRepresentation)
