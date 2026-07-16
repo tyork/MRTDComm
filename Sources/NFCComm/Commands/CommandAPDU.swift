@@ -4,9 +4,10 @@ import Foundation
 public struct CommandAPDU: Sendable, Equatable {
     
     public enum ExpectedResponseLength: Equatable, Sendable {
-        case empty
-        case nonEmpty(UInt16)
+        case specificLength(Int)
         case maximumAvailable
+
+        public static let empty: Self = .specificLength(0)
     }
     
     public let cla: UInt8
@@ -24,9 +25,10 @@ public struct CommandAPDU: Sendable, Equatable {
         self.le = le
         self.commandData = commandData
     }
-    
-    public var isExtended: Bool {
-        if case let .nonEmpty(expectedLength) = le, expectedLength > 0xFF {
+
+    /// True if the APDU's expected response length or the command data element it contains are longer than 256 bytes.
+    public var requiresExtendedLength: Bool {
+        if case let .specificLength(expectedLength) = le, expectedLength > 0xFF {
             return true
         }
         return (commandData?.count ?? 0) > 0xFF

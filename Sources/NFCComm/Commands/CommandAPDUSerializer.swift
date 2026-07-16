@@ -6,45 +6,39 @@ public enum CommandAPDUSerializerError: Error {
 }
 
 public struct CommandAPDUSerializer {
-    
+
+    public init() {}
+
     public func serialize(_ apdu: CommandAPDU) throws -> Data {
         let header = serializeHeaderOnly(apdu)
-        let lcBytes = try serializeContentLengthField(apdu.commandData?.count ?? 0, isExtended: apdu.isExtended)
-        let leBytes = serializeMaxExpectedResponseLengthField(apdu.le, isExtended: apdu.isExtended)
+        let lcBytes = try serializeLengthField(apdu.commandData?.count ?? 0, requiresExtendedLength: apdu.requiresExtendedLength)
+        let leBytes = try serializeMaxExpectedResponseLengthField(apdu.le, isExtended: apdu.requiresExtendedLength)
         return Data(header + lcBytes) + (apdu.commandData ?? Data()) + Data(leBytes)
     }
     
-    func serializeHeaderOnly(_ apdu: CommandAPDU) -> [UInt8] {
+    public func serializeHeaderOnly(_ apdu: CommandAPDU) -> [UInt8] {
         return [apdu.cla, apdu.ins, apdu.p1, apdu.p2]
     }
-    
-    func serializeContentLengthField(_ lc: Int, isExtended: Bool) throws -> [UInt8] {
-        
-        guard (0...0xFFFF).contains(lc) else {
-            throw CommandAPDUSerializerError.commandDataTooLong
-        }
-        return if lc == 0 {
-            []
-        } else if lc <= 0xFF && !isExtended {
-            [UInt8(lc)]
-        } else {
-            [0x0] + UInt16(lc).asNetworkOrderBytes
+
+    public func serializeMaxExpectedResponseLengthField(_ le: CommandAPDU.ExpectedResponseLength, isExtended: Bool) throws -> [UInt8] {
+        return switch le {
+        case .maximumAvailable:
+            isExtended ? [0x0, 0x0] : [0x0]
+        case .specificLength(let length):
+            try serializeLengthField(Int(length), requiresExtendedLength: isExtended)
         }
     }
-    
-    func serializeMaxExpectedResponseLengthField(_ le: CommandAPDU.ExpectedResponseLength, isExtended: Bool) -> [UInt8] {
-        
-        return switch (le, isExtended) {
-        case (.empty, _):
+
+    private func serializeLengthField(_ length: Int, requiresExtendedLength: Bool) throws -> [UInt8] {
+        return switch (length, requiresExtendedLength) {
+        case (0, _):
             []
-        case (.maximumAvailable, false):
-            [0x0]
-        case (.maximumAvailable, true):
-            [0x0, 0x0]
-        case (.nonEmpty(let length), false):
+        case (0x01...0xFF, false):
             [UInt8(length)]
-        case (.nonEmpty(let length), true):
-            [0x0, UInt8((length >> 8) & 0xFF), UInt8(length & 0xFF)]
+        case (0x0001...0xFFFF, true):
+            [0x0] + length.asNetworkOrderBytes
+        default:
+            throw CommandAPDUSerializerError.commandDataTooLong
         }
     }
 }

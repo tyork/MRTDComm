@@ -4,7 +4,7 @@ extension FixedWidthInteger {
     ///
     /// For example, this method will return `0201` when called on a base ten value of 513 represented by a
     /// UInt16.
-    var asHexString: String {
+    public var asHexString: String {
         asNetworkOrderBytes.map(\.hexRepresentation).joined(separator: "")
     }
 }
