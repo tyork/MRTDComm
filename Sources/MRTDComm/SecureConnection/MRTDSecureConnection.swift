@@ -5,44 +5,44 @@ import os.log
 public final class MRTDSecureConnection: MRTDSecureConnectionProtocol {
     
     private let connection: ISO7816TagConnectionProtocol
-    private let contextFactory: SecureConnectionContextFactory
+    private let sessionFactory: SecureSessionFactory
     private let logger: Logger?
-    private var context: SecureConnectionContext?
+    private var session: SecureSession?
     
     private var hasSecureSession: Bool {
-        context != nil
+        session != nil
     }
 
     public
     convenience init(password: MRTDAccessPassword, connection: ISO7816TagConnectionProtocol, logger: Logger?) {
-        let contextFactory = SecureConnectionContextFactory(
+        let sessionFactory = SecureSessionFactory(
             password: password,
             connection: connection,
             logger: logger,
             randomBytesSource: PlatformRandomBytesSource()
         )
-        self.init(contextFactory: contextFactory, connection: connection, logger: logger)
+        self.init(sessionFactory: sessionFactory, connection: connection, logger: logger)
     }
 
-    init(contextFactory: SecureConnectionContextFactory, connection: ISO7816TagConnectionProtocol, logger: Logger?) {
-        self.contextFactory = contextFactory
+    init(sessionFactory: SecureSessionFactory, connection: ISO7816TagConnectionProtocol, logger: Logger?) {
+        self.sessionFactory = sessionFactory
         self.connection = connection
         self.logger = logger
-        context = nil
+        session = nil
     }
 
     public func sendAndReceiveSecurely(command: CommandAPDU) async throws -> ResponseAPDU {
 
         try await refreshSecureSession()
-        guard let context else {
-            // To reach this we have or have started an active session which gives us a context, so unlikely to ever see this.
+        guard let session else {
+            // To reach this we have or have just started an active session, so unlikely to ever see this.
             throw MRTDSecureConnectionError.noSecureSession
         }
 
-        let secureCommand = try context.encryptCommand(command)
+        let secureCommand = try session.encryptCommand(command)
         let encryptedResponse = try await connection.sendCommandAndGetResponseData(secureCommand)
         do {
-            return try context.decryptResponse(encryptedResponse)
+            return try session.decryptResponse(encryptedResponse)
         } catch {
             logger?.trace("caught decryption error - dropping secure session")
             resetSecureSession()
@@ -69,10 +69,10 @@ public final class MRTDSecureConnection: MRTDSecureConnectionProtocol {
     }
     
     private func startSecureSession() async throws {
-        context = try await contextFactory.makeContext()
+        session = try await sessionFactory.makeSession()
     }
     
     private func resetSecureSession() {
-        context = nil
+        session = nil
     }
 }
