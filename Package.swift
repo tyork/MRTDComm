@@ -16,10 +16,16 @@ let package = Package(
             targets: ["NFCComm"]
         )
     ],
+    dependencies: [
+        .package(url: "https://github.com/apple/swift-asn1.git", .upToNextMajor(from: "1.0.0")),
+    ],
     targets: [
         .target(
             name: "MRTDComm",
-            dependencies: ["NFCComm"]
+            dependencies: [
+                "NFCComm",
+                .product(name: "SwiftASN1", package: "swift-asn1")
+            ]
         ),
         .testTarget(
             name: "MRTDCommTests",
