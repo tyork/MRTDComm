@@ -117,7 +117,7 @@ extension CommandAPDU {
         )
     }
     
-    static func manageSecurityEnvironmentSetAuthTemplate(algorithmOID: [UInt8], passwordSource: MRTDPassword.Source) -> Self {
+    static func manageSecurityEnvironmentSetAuthTemplate(algorithmOID: [UInt8], passwordSource: MRTDAccessPassword.Source) -> Self {
         let object80 = TKBERTLVRecord(tag: 0x80, value: Data(algorithmOID))
         
         let passwordSourceValue: UInt8 = switch passwordSource {
