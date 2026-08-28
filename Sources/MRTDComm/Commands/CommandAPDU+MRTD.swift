@@ -106,13 +106,13 @@ extension CommandAPDU {
         )
     }
     
-    public static func generalAuthenticate(data: Data, isLastOrSoleCommandInChain: Bool = false) -> Self {
+    public static func generalAuthenticate(data: Data, expectedResponseLength: ExpectedResponseLength = .maximumAvailable, isLastOrSoleCommandInChain: Bool = false) -> Self {
         .init(
             cla: isLastOrSoleCommandInChain ? 0x0 : 0x10,
             ins: 0x86,
             p1: 0x0,
             p2: 0x0,
-            le: .specificLength(data.count),
+            le: expectedResponseLength,
             commandData: data
         )
     }
